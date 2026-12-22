@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CNC Watch | Mark entry strips</title>
+<style>
+body{background:#101922;color:#edeeec;max-width:1050px;margin:4vh auto;padding:0 4vw;font:16px/1.5 system-ui}
+small{letter-spacing:2px;color:#6fe4d9;font-weight:bold}h1{margin:6px 0;font-size:clamp(24px,4vw,34px)}
+p{color:#c4cdd5;max-width:80ch}canvas{display:block;width:100%;cursor:crosshair;outline:1px solid #566371;touch-action:manipulation}
+nav{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}button{font:bold 15px system-ui;padding:11px 17px;border:0;border-radius:6px;background:#263644;color:white;cursor:pointer}
+#save{background:#67e3d4;color:#0f222a;margin-left:auto}button:disabled{opacity:.45;cursor:default}strong{color:#ffbc79}
+</style>
+<small>CNC WATCH &nbsp; / &nbsp; OFFLINE CALIBRATION</small>
+<h1>Mark the entry strips</h1>
+<p>Click the corners of one visible, stationary strip in order. Finish it before marking the next. Include every approach in your bench test. Avoid moving hardware. Only the shaded area is scanned.</p>
+<canvas width="768" height="432" id="view"></canvas>
+<nav><button id="undo">Undo</button><button id="finish">Finish strip</button><button id="save">Export zones.json</button></nav>
+<p id="state" role="status"></p>
+<p><strong>Bench simulation only.</strong> The picture cannot establish safe separation or confirm the absence of a person. Inspect coverage.png after export.</p>
+<script>
+const canvas=document.getElementById('view'),g=canvas.getContext('2d'),image=new Image(),polys=[];
+let points=[];
+const endButton=document.getElementById('finish'),saveButton=document.getElementById('save'),undoButton=document.getElementById('undo');
+function paint(){
+ g.drawImage(image,0,0);
+ for(const p of [...polys,points]){
+  if(!p.length) continue;
+  g.strokeStyle=p===points?'#ffba61':'#6af9f1';g.lineWidth=1.6;g.beginPath();g.moveTo(...p[0]);
+  for(let i=1;i<p.length;i++) g.lineTo(...p[i]);
+  if(p!==points){g.closePath();g.fillStyle='#00d9c849';g.fill()}
+  g.stroke();g.fillStyle=g.strokeStyle;for(const [x,y] of p)g.fillRect(x-2,y-2,4,4);
+ }
+ document.getElementById('state').textContent=polys.length+' finished  ·  '+points.length+' pending vertices  ·  768 × 432';
+ endButton.disabled=points.length<3;saveButton.disabled=!polys.length||!!points.length;
+ undoButton.disabled=!polys.length&&!points.length;
+}
+canvas.onclick=e=>{let b=canvas.getBoundingClientRect();
+ if(points.length>=100||polys.length>=32)return;
+ points.push([Math.min(767,Math.floor((e.clientX-b.left)*768/b.width)),Math.min(431,Math.floor((e.clientY-b.top)*432/b.height))]);paint()};
+endButton.onclick=()=>{polys.push(points);points=[];paint()};
+undoButton.onclick=()=>{if(points.length)points.pop();else points=polys.pop();paint()};
+saveButton.onclick=()=>{let a=document.createElement('a');a.download='zones.json';
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({id:'@@ID@@',polygons:polys})],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+image.onload=paint;image.src="data:image/png;base64,@@REF@@";
+</script></html>

@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Mark the outer line</title>
+<style>
+body{margin:0 auto;max-width:1060px;padding:18px;font:17px/1.5 system-ui;background:#f4f5f3;color:#1d2426}h1{font-size:25px;margin:0 0 6px}
+canvas{display:block;width:100%;touch-action:manipulation;cursor:crosshair;border-radius:4px;margin:14px 0}
+.r{display:flex;flex-wrap:wrap;gap:10px;align-items:end}label{font-size:14px}input{display:block;font:17px system-ui;width:9em;padding:9px;border:1px solid #98a3a5;border-radius:5px;background:#fff;color:#1d2426}
+button{font:600 16px system-ui;padding:12px 16px;border:1px solid #7b8789;border-radius:5px;background:#fff;color:#1d2426}#save{background:#0b6b62;border-color:#0b6b62;color:#fff}button:disabled{opacity:.4}#s{min-height:1.5em;font-weight:600}
+</style>
+<h1>Mark the outer line</h1>
+<p>Tap the corners of the line a hand must not cross. Keep the gantry, cables and hose inside it and clear of the shaded border. The first side you draw sets the scale, so draw one you can measure.</p>
+<canvas id="c" width="768" height="432"></canvas>
+<div class="r"><button id="undo">Undo</button><button id="done">Close shape</button>
+<label>First side, real length (mm)<input id="len" type="number" min="100" max="5000" inputmode="numeric"></label>
+<label>Border width (mm)<input id="ring" type="number" min="50" max="250" value="80" inputmode="numeric"></label><button id="save">Save zone.json</button></div>
+<p id="s" role="status"></p>
+<p>After the outer line, extra shapes mark areas the camera must ignore, such as a hose. Every ignored area is an open door: put a fixed guard there.</p>
+<script>
+const c=document.getElementById('c'),g=c.getContext('2d'),im=new Image(),$=i=>document.getElementById(i);let shapes=[],p=[];
+const path=q=>{g.beginPath();q.forEach((v,i)=>i?g.lineTo(...v):g.moveTo(...v))};
+function scale(){const l=+$('len').value;if(!shapes[0]||!l)return 0;const[a,b]=shapes[0];return l/Math.hypot(a[0]-b[0],a[1]-b[1])}
+function draw(){g.drawImage(im,0,0);const s=scale();
+ shapes.forEach((q,i)=>{path(q);g.closePath();if(!i){if(s){g.save();g.clip();g.lineWidth=2*$('ring').value/s;g.strokeStyle='#00b8a666';g.stroke();g.restore();path(q);g.closePath()}g.lineWidth=2;g.strokeStyle='#00e0c8';g.stroke();path(q.slice(0,2));g.lineWidth=4;g.strokeStyle='#ffd23f';g.stroke()}else{g.fillStyle='#40404099';g.fill()}});
+ if(p.length){path(p);g.lineWidth=2;g.strokeStyle='#ff9d2e';g.stroke();g.fillStyle='#ff9d2e';p.forEach(v=>g.fillRect(v[0]-3,v[1]-3,6,6))}
+ $('done').disabled=p.length<3;$('undo').disabled=!p.length&&!shapes.length;const ok=s>=.5&&s<=4;$('save').disabled=!ok||p.length>0;
+ $('s').textContent=!shapes.length?p.length+' corners':!s?'Type the real length of the yellow side.':s>4?'Too far away: '+s.toFixed(1)+' mm per pixel. Lower the camera.':s<.5?'Check the length.':s.toFixed(2)+' mm per pixel. A finger is about '+Math.round(16/s)+' pixels wide.'}
+c.onclick=e=>{const b=c.getBoundingClientRect();p.push([Math.max(4,Math.min(763,Math.floor((e.clientX-b.left)*768/b.width))),Math.max(4,Math.min(427,Math.floor((e.clientY-b.top)*432/b.height)))]);draw()};
+$('done').onclick=()=>{shapes.push(p);p=[];draw()};$('undo').onclick=()=>{p.length?p.pop():p=shapes.pop();draw()};$('len').oninput=$('ring').oninput=draw;
+$('save').onclick=()=>{const a=document.createElement('a');a.download='zone.json';a.href=URL.createObjectURL(new Blob([JSON.stringify({id:'@@ID@@',line:shapes[0],blind:shapes.slice(1),ring_mm:+$('ring').value,mm_per_px:scale()})]));a.click()};
+im.onload=draw;im.src='data:image/png;base64,@@IMG@@';
+</script></html>

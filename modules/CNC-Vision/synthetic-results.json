@@ -1,0 +1,33 @@
+{
+  "visible_crossing": {
+    "trials": 200,
+    "brightness_trips": 200,
+    "pattern_trips": 200,
+    "matched": 200,
+    "additional_frames_p50_p95_max": [
+      0.0,
+      0.0,
+      1.0
+    ]
+  },
+  "moderate_shadow": {
+    "trials": 200,
+    "brightness_trips": 200,
+    "pattern_trips": 0
+  },
+  "deep_shadow": {
+    "trials": 200,
+    "brightness_trips": 200,
+    "pattern_trips": 102
+  },
+  "inside_only": {
+    "trials": 200,
+    "brightness_trips": 0,
+    "pattern_trips": 0
+  },
+  "small_debris": {
+    "trials": 200,
+    "brightness_trips": 104,
+    "pattern_trips": 67
+  }
+}

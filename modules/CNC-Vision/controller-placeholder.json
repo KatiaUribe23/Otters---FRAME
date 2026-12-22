@@ -1,0 +1,17 @@
+{
+  "purpose": "Planning notes only. The monitor does not load this file.",
+  "connection": "none",
+  "machine": {
+    "layout": "open table",
+    "nominal_size_mm": [1200, 900],
+    "manufacturer": null,
+    "model": null,
+    "controller_and_firmware": null,
+    "oem_documentation": null,
+    "safety_controller": null,
+    "independent_guarding": null,
+    "oem_approved_auxiliary_request_interface": null,
+    "validated_axis_and_spindle_stop_times": null,
+    "qualified_integrator_validation": null
+  }
+}

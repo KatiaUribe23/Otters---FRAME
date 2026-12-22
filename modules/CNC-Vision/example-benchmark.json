@@ -1,0 +1,26 @@
+{
+  "platform": "x86_64",
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "python": "3.12.16",
+  "dimensions": [
+    768,
+    432
+  ],
+  "samples_per_case": 12000,
+  "units": "microseconds",
+  "method": "ctypes scan on precomputed synthetic frames, no acquisition, IPC or machine",
+  "four_strips": {
+    "pixels": 48896,
+    "p50": 24.53,
+    "p95": 61.853,
+    "p99": 709.521,
+    "max": 3829.888
+  },
+  "full_image": {
+    "pixels": 331776,
+    "p50": 117.334,
+    "p95": 837.638,
+    "p99": 2282.548,
+    "max": 86013.038
+  }
+}
