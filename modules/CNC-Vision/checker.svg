@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297">
+<title>Printable checker target for a bench camera test</title>
+<defs><pattern id="checker" width="48" height="48" patternUnits="userSpaceOnUse" x="9" y="12">
+<rect width="48" height="48" fill="white"/><path d="M0 0H24V24H0ZM24 24H48V48H24Z" fill="#101010"/>
+</pattern></defs>
+<rect x="9" y="12" width="192" height="264" fill="url(#checker)" stroke="#777" stroke-width=".2"/>
+<path d="M9 281V285M9 283H109M109 281V285" stroke="black" stroke-width=".3" fill="none"/>
+<text x="9" y="290" font-size="3.3" font-family="sans-serif">100 mm scale · 24 mm squares · Bench target only · No safety function</text>
+</svg>

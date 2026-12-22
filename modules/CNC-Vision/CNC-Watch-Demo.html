@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CNC Watch · Bench replay</title>
+<style>
+*{box-sizing:border-box}body{background:#0c141e;color:#ebf0f4;font:16px/1.45 system-ui;margin:0 auto;padding:28px 4vw;max-width:1080px}
+header,.row,nav,.strip{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding-bottom:15px;border-bottom:1px solid #34404e}small,b,output{font:600 13px ui-monospace,monospace;letter-spacing:.05em}
+small{color:#72e4d2}strong{color:#ffbf85}h1{font-size:clamp(26px,4vw,36px);letter-spacing:-.03em;margin:21px 0 5px}p{color:#bdc8d4;margin:5px 0 18px;max-width:84ch}
+nav{justify-content:flex-start;margin:20px 0 12px;gap:6px}button,select{cursor:pointer;font:600 14px system-ui;background:#202e40;border:1px solid #354457;color:white;padding:10px 14px;border-radius:7px}button[aria-pressed=true],#play{background:#7ae4d3;color:#0c2626}
+svg{display:block;width:100%;background:#121e2b;border-radius:9px;border:1px solid #34404e}svg text{fill:#d1dfeb;font:12px system-ui;letter-spacing:1px}
+.strip{padding:12px 0}#clock{flex:1;min-width:90px}input{accent-color:#68d7c7;cursor:pointer}
+article{padding:16px 18px;border-left:4px solid #65cdc2;background:#162434;border-radius:4px}article p{margin:4px 0}
+section{margin:30px 0;border-top:1px solid #34404e}h2{font-size:22px;margin:21px 0 7px}label{display:flex;align-items:center;gap:10px;flex-wrap:wrap}#fit{display:block;margin:20px 0;color:#ffcc98}footer{color:#94a7bc;font-size:13px}a{color:#8fddd7}
+@media(max-width:580px){body{padding:18px 12px}nav button{flex:1;padding:10px 7px}#counter{width:100%;text-align:center}svg text{font-size:15px}}
+</style>
+<header><small>CNC WATCH &nbsp; / &nbsp; PI 5 + CAMERA 3</small><strong>Simulation only</strong></header>
+<h1>Detecting a reach across the table</h1>
+<p>Replay four synthetic tests of a 120 × 90 cm open table. The turquoise band is the only area checked. The detector checks for loss of the checker pattern to reject some lighting changes.</p>
+<nav id="choices"><button data-k="cross">Visible reach</button><button data-k="hidden">Hidden reach</button><button data-k="shadow">Shadow</button><button data-k="gantry">Gantry only</button></nav>
+<svg viewBox="0 0 768 432" role="img" aria-label="Top view with a striped perimeter and moving test target">
+<defs>
+<pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" stroke="#253447" fill="none"/></pattern>
+<pattern id="tape" width="16" height="16" patternUnits="userSpaceOnUse"><rect width="16" height="16" fill="#166260"/><path d="M0 0h8v8H0z M8 8h8v8H8z" fill="#61c5b6"/></pattern>
+<pattern id="slats" width="20" height="20" patternUnits="userSpaceOnUse" x="184"><rect width="20" height="20" fill="#334357"/><rect width="2" height="20" fill="#1c2b38"/></pattern>
+</defs>
+<rect width="768" height="432" fill="url(#grid)"/>
+<rect x="152" y="34" width="464" height="364" fill="url(#tape)"/>
+<rect x="184" y="66" width="400" height="300" fill="url(#slats)"/>
+<rect x="237" y="116" width="289" height="197" rx="5" fill="#485a6d" stroke="#8292a3"/>
+<path d="M261 292V139H501V292Z" stroke="#99a8b8" fill="none" stroke-dasharray="4 5"/>
+<g id="gantry"><rect y="95" width="24" height="232" fill="#95a4b6"/><circle cx="12" cy="244" r="20" fill="#1d2938" stroke="#abb7c9" stroke-width="4"/><circle cx="12" cy="244" r="7" fill="#acb8c7"/></g>
+<text x="384" y="22" text-anchor="middle">120 cm</text><text transform="translate(640,216) rotate(90)" text-anchor="middle">90 cm</text>
+<rect id="probe" y="182" height="30"/><text id="target" x="12" y="171">TEST TARGET</text>
+<rect id="hit" width="16" height="8" stroke="#fff" fill="#fc6046" stroke-width="2"/>
+<text x="384" y="420" text-anchor="middle">EXAMPLE ONLY · NO SAFETY DISTANCE IMPLIED</text>
+</svg>
+<div class="strip"><button id="play">Replay</button><input id="clock" aria-label="Test frame" type="range" min="0" max="80" value="32"><output id="counter"></output></div>
+<article id="result" aria-live="polite"><b id="status"></b><p id="desc"></p></article>
+<section>
+<h2>Will the camera see the whole table?</h2>
+<p>Approximate optics at the plane you want to see. Measure vertically from the lens to that plane. Try the highest reach plane too. The 120 cm edge runs horizontally.</p>
+<div class="row"><label>Lens <select id="lens"><option value="66">Standard</option><option value="102">Wide</option></select></label><label>Height <input id="height" type="range" min="60" max="400" value="220"><output id="ht"></output></label></div>
+<output id="fit"></output>
+<p>Assumes a centered, straight-down view, a two-thirds sensor crop and 16:9 output. High-speed crops, lens distortion and mounting angles vary. Verify the actual high-speed picture at every relevant height and include all approaches. This estimate checks framing only.</p>
+</section>
+<footer>Synthetic detector output · 768 × 432 · 120 FPS timeline, replayed at 1/10 speed. The orange shape represents a test object. The drawing is schematic. No CNC is connected. An independent, validated safeguard is required for personnel protection. <a href="https://www.raspberrypi.com/news/new-autofocus-camera-modules/">Lens specifications</a> · <a href="https://forums.raspberrypi.com/viewtopic.php?t=352073">Example sensor crop</a></footer>
+<script>
+const trace={"cross": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, [144, 184], [144, 184], [144, 176], [144, 176], [144, 176], [144, 176], [144, 176], [144, 176], [144, 176], [144, 176], [144, 176], [144, 176], [144, 176], [144, 176], [144, 176], [144, 176], [144, 176], [144, 176], [144, 176], [144, 176], [144, 176], [144, 176], [144, 176], [144, 176], [144, 176], [144, 176], [144, 176], [144, 176], [144, 176], [144, 176], [144, 176], [144, 176], [144, 176], [144, 176], [144, 176], [144, 184], [144, 184], null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null], "hidden": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null], "shadow": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null], "gantry": [null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null]};
+const el=id=>document.getElementById(id);
+let mode='cross',timer=null;
+function draw(){
+ const n=+el('clock').value,tip=88+3*Math.min(n,80-n),hit=trace[mode][n],first=trace[mode].findIndex(Boolean),latched=first>=0&&n>=first;
+ el('probe').setAttribute('width',mode==='gantry'?0:tip);
+ el('probe').setAttribute('fill',mode==='shadow'?'#030811ab':mode==='hidden'?'#ffb36722':'#ffb367');
+ el('probe').setAttribute('stroke',mode==='hidden'?'#ffb367':'none');el('probe').setAttribute('stroke-dasharray','5 4');
+ el('target').textContent=({cross:'TEST TARGET',hidden:'HIDDEN TARGET',shadow:'SHADOW',gantry:''})[mode];
+ el('gantry').setAttribute('transform','translate('+(300+n)+',0)');
+ el('hit').style.display=hit?'block':'none';if(hit){el('hit').setAttribute('x',hit[0]);el('hit').setAttribute('y',hit[1])}
+ el('status').textContent=latched?'SIMULATED STOP LATCHED · FIRST HIT AT FRAME '+first:'NO TRIP OBSERVED';
+ el('result').style.borderColor=latched?'#fd9571':'#65cdc2';
+ el('desc').textContent=({cross:latched?'The first qualifying frame raised the request. The simulated stop stays latched after the target leaves.':'The illustrated target is outside the marked band.',hidden:'The dashed outline shows a reach the camera cannot see. No pixel change means no alert, even inside the table.',shadow:'This shadow triggered the original brightness detector. The pattern stays visible so the updated detector ignores it. Stronger shadows can still trip it.',gantry:'The moving carriage is outside the selected pixels. Changes inside the table go unseen.'})[mode];
+ el('counter').textContent='Frame '+n+' / 80  ·  '+(n*1000/120).toFixed(1)+' ms';
+}
+function stop(){clearInterval(timer);timer=null;el('play').textContent='Replay'}
+function select(k){stop();mode=k;for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',b.dataset.k===k);el('clock').value=32;draw()}
+for(const b of document.querySelectorAll('nav button'))b.onclick=()=>select(b.dataset.k);
+el('clock').oninput=()=>{stop();draw()};
+el('play').onclick=()=>{if(timer){stop();return}el('clock').value=0;draw();el('play').textContent='Pause';timer=setInterval(()=>{el('clock').stepUp();draw();if(+el('clock').value===80)stop()},1000/12)};
+function fit(){let h=+el('height').value,w=2*h*Math.tan(+el('lens').value*Math.PI/360)*2/3,v=w*9/16;
+ el('ht').textContent=h+' cm';el('fit').textContent='Estimated view '+w.toFixed(1)+' × '+v.toFixed(1)+' cm  ·  '+(w>=120&&v>=90?'Nominal table fits. Check approach coverage.':'Table exceeds estimated view.')}
+el('lens').onchange=fit;el('height').oninput=fit;fit();select('cross');
+</script></html>
